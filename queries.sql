@@ -1,0 +1,141 @@
+-- ==========================================
+-- CRICKET TEAM MANAGEMENT DATABASE
+-- RELATIONAL DATABASE SCHEMA IMPLEMENTATION
+-- ==========================================
+
+-- STEP 1: REMOVE OLD TABLES IF THEY EXIST
+
+DROP TABLE IF EXISTS RESULT;
+DROP TABLE IF EXISTS `MATCH`;
+DROP TABLE IF EXISTS PLAYER;
+DROP TABLE IF EXISTS TEAM;
+DROP TABLE IF EXISTS `OWNER`;
+
+-- STEP 2: CREATE OWNER TABLE
+
+CREATE TABLE `OWNER` (
+    Owner_ID INT PRIMARY KEY,
+    Owner_Name VARCHAR(50) NOT NULL
+);
+
+-- STEP 3: CREATE TEAM TABLE
+
+CREATE TABLE TEAM (
+    Team_ID INT PRIMARY KEY,
+    Team_Name VARCHAR(50) NOT NULL UNIQUE,
+    Coach VARCHAR(50),
+    Owner_ID INT NOT NULL UNIQUE,
+    FOREIGN KEY (Owner_ID)
+        REFERENCES `OWNER`(Owner_ID)
+);
+
+-- STEP 4: CREATE PLAYER TABLE
+
+CREATE TABLE PLAYER (
+    Player_ID INT PRIMARY KEY,
+    Player_Name VARCHAR(50) NOT NULL,
+    Jersey_Number INT NOT NULL,
+    Team_ID INT NOT NULL,
+    UNIQUE (Team_ID, Jersey_Number),
+    FOREIGN KEY (Team_ID)
+        REFERENCES TEAM(Team_ID),
+    CHECK (Jersey_Number BETWEEN 1 AND 99)
+);
+
+-- STEP 5: CREATE MATCH TABLE
+
+CREATE TABLE `MATCH` (
+    Match_ID INT PRIMARY KEY,
+    Match_Date DATE NOT NULL,
+    Team_1_ID INT NOT NULL,
+    Team_2_ID INT NOT NULL,
+
+    FOREIGN KEY (Team_1_ID)
+        REFERENCES TEAM(Team_ID),
+
+    FOREIGN KEY (Team_2_ID)
+        REFERENCES TEAM(Team_ID),
+
+    CHECK (Team_1_ID <> Team_2_ID)
+);
+
+-- STEP 6: CREATE RESULT TABLE
+
+CREATE TABLE RESULT (
+    Result_ID INT PRIMARY KEY,
+    Match_ID INT NOT NULL UNIQUE,
+    Winning_Team_ID INT NOT NULL,
+
+    FOREIGN KEY (Match_ID)
+        REFERENCES `MATCH`(Match_ID),
+
+    FOREIGN KEY (Winning_Team_ID)
+        REFERENCES TEAM(Team_ID)
+);
+
+-- STEP 7: INSERT OWNER DETAILS
+
+INSERT INTO `OWNER` VALUES
+(1, 'Rajesh'),
+(2, 'Suresh'),
+(3, 'Mahesh');
+
+-- STEP 8: INSERT TEAM DETAILS
+
+INSERT INTO TEAM VALUES
+(101, 'RCB', 'Andy Flower', 1),
+(102, 'CSK', 'Stephen Fleming', 2),
+(103, 'MI', 'Mahela Jayawardene', 3);
+
+-- STEP 9: INSERT PLAYER DETAILS
+
+INSERT INTO PLAYER VALUES
+(1, 'Virat Kohli', 18, 101),
+(2, 'Rajat Patidar', 97, 101),
+(3, 'MS Dhoni', 7, 102),
+(4, 'Ruturaj Gaikwad', 31, 102),
+(5, 'Rohit Sharma', 45, 103);
+
+-- STEP 10: INSERT MATCH DETAILS
+
+INSERT INTO `MATCH` VALUES
+(1001, '2026-04-10', 101, 102),
+(1002, '2026-04-12', 102, 103),
+(1003, '2026-04-15', 101, 103);
+
+-- STEP 11: INSERT RESULT DETAILS
+
+INSERT INTO RESULT VALUES
+(1, 1001, 101),
+(2, 1002, 103),
+(3, 1003, 101);
+
+-- STEP 12: DISPLAY ALL TABLES
+
+SELECT * FROM `OWNER`;
+
+SELECT * FROM TEAM;
+
+SELECT * FROM PLAYER;
+
+SELECT * FROM `MATCH`;
+
+SELECT * FROM RESULT;
+
+-- STEP 13: DISPLAY COMBINED MATCH DETAILS
+
+SELECT
+    M.Match_ID,
+    M.Match_Date,
+    T1.Team_Name AS Team_1,
+    T2.Team_Name AS Team_2,
+    TW.Team_Name AS Winning_Team
+FROM `MATCH` M
+INNER JOIN TEAM T1
+    ON M.Team_1_ID = T1.Team_ID
+INNER JOIN TEAM T2
+    ON M.Team_2_ID = T2.Team_ID
+INNER JOIN RESULT R
+    ON M.Match_ID = R.Match_ID
+INNER JOIN TEAM TW
+    ON R.Winning_Team_ID = TW.Team_ID;
